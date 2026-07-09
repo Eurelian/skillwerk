@@ -52,3 +52,4 @@ Write `handoff.md` with exactly these sections. The consumer is `feature-impleme
 - Pin the SHA the moment Gate 2 is approved; update state.json to phase `handoff`
 - Every claim about existing code carries file:line; the implementer will verify these during its staleness check
 - Keep it under ~400 lines — if it's longer, the plan is under-decided and you're exporting ambiguity to the implementer
+- **Tier XS (compact handoff)**: keep every section heading, one-liners allowed, target under ~60 lines. Include the triage tier and score in Pinned context so the implementer knows the review depth this plan received. Sections may say "N/A — <reason>" but never be absent: the implementer treats a missing section as a defective handoff.
