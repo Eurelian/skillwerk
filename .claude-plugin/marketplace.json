@@ -1,0 +1,20 @@
+{
+  "name": "skillwerk",
+  "owner": {
+    "name": "Octavian",
+    "email": "sumoctavian@gmail.com"
+  },
+  "metadata": {
+    "description": "Octavian's skill workshop — agent-driven development workflows",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "feature-dev",
+      "source": "./plugins/feature-dev",
+      "description": "Jira feature discovery, gated planning, and handoff-driven implementation for Jira + GitLab + Figma teams",
+      "version": "0.1.0",
+      "keywords": ["jira", "gitlab", "figma", "planning", "feature", "implementation"]
+    }
+  ]
+}

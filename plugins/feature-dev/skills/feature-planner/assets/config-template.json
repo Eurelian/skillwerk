@@ -1,0 +1,24 @@
+{
+  "_comment": "feature-planner config. Lives at <artifacts_dir>/config.json (untracked). Move into .ai/ and commit it if the team wants to share it.",
+  "jira": {
+    "project_key": "",
+    "epic_link": "auto — resolve via epic link field, fall back to parent field"
+  },
+  "gitlab": {
+    "project_path": "",
+    "base_branch": "auto — detect from origin HEAD; override if team bases off develop/release",
+    "ticket_link_convention": "ticket key appears in branch name and MR title, e.g. feature/ABC-123-short-desc"
+  },
+  "branch_name_pattern": "feature/{TICKET}-{kebab-summary}",
+  "artifacts_dir": ".feature-dev",
+  "steering_paths": [".ai/", "CLAUDE.md", "CONTRIBUTING.md", "docs/adr/"],
+  "review": {
+    "max_cycles": 2
+  },
+  "nfr_defaults": {
+    "feature_flags_required": "ask on first run",
+    "i18n": "ask on first run",
+    "analytics": "ask on first run"
+  },
+  "jira_write_back": false
+}
