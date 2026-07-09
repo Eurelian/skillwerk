@@ -18,6 +18,13 @@ Spawn the reviewer with a CLEAN context. Give it: this rubric, the plan file, `d
 8. **Testability** — the test plan proves the AC, not just "add unit tests"; test file locations mirror repo structure.
 9. **Handoff self-sufficiency** (Gate 2 only) — could an agent with zero context implement from the plan alone? List every question it would still need to ask.
 
+## Tiered application (see references/complexity-triage.md)
+
+- **XS**: no subagent — planner self-checks items 1, 2, 5, 7 in a deliberate second pass and discloses that the review was internal
+- **S**: subagent with reduced rubric — items 1–5, 7, 8 (drop 6 to one-line NFR confirmation, drop 9 for compact handoffs)
+- **M**: subagent with the full rubric
+- A risk-area ticket (auth/payments/permissions/migrations/PII) always gets the full rubric regardless of tier
+
 ## Rules for the orchestrating planner
 
 - Max 2 review cycles; unresolved disagreements after that go to the user with both positions stated

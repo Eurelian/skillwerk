@@ -7,6 +7,8 @@ description: Plan a Jira feature end-to-end before any code is written — mine 
 
 Turn an under-specified Jira ticket into an implementation plan a fresh agent can execute without asking questions. The skill runs as a state machine with two human gates. The gates exist because the two most expensive mistakes in agent-driven development are (1) building in the wrong place and (2) building the wrong thing — each gate blocks exactly one of those.
 
+**Effort scales with complexity.** A toggle-and-a-link ticket must not get the same pipeline as a new checkout flow — the third expensive mistake is burning an hour of process on a five-minute change. Immediately after reading the ticket, assign a complexity tier (XS/S/M — see `references/complexity-triage.md`) that sets how deep every later phase digs, how many gates run, and whether the review subagent is spawned. Tiers can escalate mid-run when evidence contradicts the triage; they never silently downgrade.
+
 **Scope**: single repository — the one you are running in. If discovery reveals the feature needs changes in another repo (e.g. a backend endpoint that doesn't exist), do NOT expand scope: record it as an external dependency in the plan and flag it at Gate 2.
 
 **Jira is read-only.** Never comment on, transition, or edit Jira issues. If the user wants the plan or questions posted to Jira, they paste it themselves.
@@ -44,6 +46,8 @@ Planning outlives context windows. Treat `<artifacts_dir>/<TICKET>/state.json` a
 {
   "ticket": "ABC-123",
   "phase": "discovery | gate1 | planning | review | gate2 | handoff | blocked",
+  "tier": "XS | S | M",
+  "escalations": [],
   "gate1": {"approved": false, "by": null, "at": null},
   "gate2": {"approved": false, "by": null, "at": null},
   "plan_version": 0,
@@ -59,6 +63,9 @@ Update it after every phase transition. On invocation, ALWAYS read state first: 
 Goal: assemble everything needed to decide *where* and *what*, and log every conflict instead of resolving it silently. Detailed procedure in `references/discovery.md` — read it when you start this phase. Summary:
 
 1. **Ticket**: requirements, acceptance criteria, QA notes, linked issues, attachments.
+
+**→ Triage checkpoint.** After step 1 and before anything else, score the ticket against `references/complexity-triage.md`, assign tier XS/S/M, write it to state.json, and tell the user in one line ("Triaged XS — copy/toggle-level change, running the fast path; say 'full pipeline' to override"). The tier's execution matrix governs how deep steps 2–5 go — at XS most of them shrink to a single targeted lookup. If at ANY later point evidence contradicts the tier (hidden contract change, more files than predicted, a discrepancy, a risk area), escalate immediately, log the reason in state.json, and continue at the higher tier.
+
 2. **Parent epic**: business requirements, Figma links, sibling stories. The ticket is usually thin; the epic is where the real context lives.
 3. **Figma**: only the nodes behind the shared links — never crawl the whole file (node trees will blow your context). Capture states beyond the happy path: error, empty, loading (Figma usually only shows happy path; if those states aren't designed, they're open questions).
 4. **Sibling stories**: map each Done/In-Progress sibling to its MR via the naming convention in config. Check OPEN MRs too — an in-flight sibling touching the same area is a dependency landmine that merged-only search misses.
@@ -68,6 +75,8 @@ Discovery outputs: `discovery.md` (facts with sources), `discrepancies.md` (ever
 
 ## Phase 2 — Location proposal → Gate 1
 
+**Tier XS: one gate, not two.** Skip the standalone location gate — write a mini-plan (same headings as a full plan, one-liners allowed) and fold location + plan + tier confirmation into a single combined gate at the end of Phase 3. A trivial change does not earn two interruptions. Tiers S and M run Gate 1 as written below.
+
 Write `location-proposal.md`: the exact directories/files/modules to be touched, the integration points, and the *evidence* (sibling MR paths, steering rules, code references — file:line). Present a short summary to the user: proposed location, confidence, evidence, alternatives considered.
 
 If a reviewer subagent is available, run the location check through it first (see Phase 3 review mechanics), then hand to the user. Put the gate itself through AskUserQuestion when available — options like: approve proposed location (recommended, with the strongest evidence in the description) / one alternative location if discovery surfaced a plausible one / "wrong — I'll point you at it". The user's approval — or explicit correction — is Gate 1. Record it in state.json. Planning does not resume until Gate 1 is approved.
@@ -76,7 +85,7 @@ If a reviewer subagent is available, run the location check through it first (se
 
 Write `plan-v1.md` covering: goal, acceptance criteria (extracted, not invented), file-by-file change map, API/data contracts, test plan (how "done" is proven), MR strategy (single vs stacked, target branch), out-of-scope list, external dependencies, and the NFR checklist verdicts — feature flags, i18n, accessibility, analytics events, permissions/roles, error/empty/loading states. These NFRs live at epic/org level and are the things planners silently drop; check each one explicitly, and where a convention exists in steering docs (e.g. "all new features behind a flag"), follow it.
 
-**Review.** Spawn a FRESH subagent (clean context — a reviewer who shares your conversation inherits your assumptions, which defeats the point). Give it the rubric in `references/review-rubric.md`, the plan, discovery files, and repo access. It must cite file:line evidence for approvals and objections — no rubber stamps. Address its findings in `plan-v2.md`, re-review if changes were substantial. **Maximum 2 review cycles**, then escalate remaining disagreements to the user rather than ping-ponging. If no subagent capability exists, do a self-review pass against the same rubric in a fresh reading, and say so — it's weaker and the user should know.
+**Review — tiered.** Tier XS: no subagent — self-check against rubric items 1, 2, 5, 7 in a deliberate second pass, and tell the user the review was internal. Tier S: fresh subagent with the reduced rubric (items 1–5, 7, 8). Tier M: fresh subagent, full rubric. When a subagent runs: spawn it with a CLEAN context (a reviewer who shares your conversation inherits your assumptions, which defeats the point). Give it the rubric in `references/review-rubric.md`, the plan, discovery files, and repo access. It must cite file:line evidence for approvals and objections — no rubber stamps. Address its findings in `plan-v2.md`, re-review if changes were substantial. **Maximum 2 review cycles**, then escalate remaining disagreements to the user rather than ping-ponging. If no subagent capability exists, do a self-review pass against the same rubric in a fresh reading, and say so — it's weaker and the user should know.
 
 Present the reviewed plan summary to the user, with Gate 2 as an AskUserQuestion when available: approve plan / approve with noted reservations (recorded as open questions in the handoff) / revise (with what to change). Unresolved reviewer objections and discrepancies each get their own question — don't fold three decisions into one approve button. Their approval is Gate 2.
 
