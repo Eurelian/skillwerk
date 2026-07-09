@@ -1,0 +1,11 @@
+{
+  "name": "feature-dev",
+  "version": "0.1.0",
+  "description": "Agent-driven feature development for Jira + GitLab + Figma teams: feature-planner mines the ticket and parent epic, pulls Figma designs, locates the implementation site, and produces a twice-gated plan and self-contained handoff; feature-implementer executes that handoff with a staleness check and AC-mapped verification.",
+  "author": {
+    "name": "Octavian",
+    "email": "sumoctavian@gmail.com"
+  },
+  "keywords": ["jira", "gitlab", "figma", "feature", "planning", "implementation", "handoff"],
+  "license": "MIT"
+}
